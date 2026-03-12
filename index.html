@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="t-tag">EGO HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prettier/2.8.8/standalone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prettier/2.8.8/parser-babel.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #020617; color: #e2e8f0; -webkit-user-select: none; user-select: none; margin: 0; overflow: hidden; }
+        .glass { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .terminal { font-family: 'Fira Code', monospace; background: #000; }
+        .bar-segment { height: 100%; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: #3b82f6; box-shadow: 0 0 20px #3b82f6; }
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .error-log { color: #f87171; border-left: 3px solid #ef4444; padding-left: 10px; margin-top: 5px; font-size: 11px; animation: fadeIn 0.3s; }
+        .success-log { color: #4ade80; border-left: 3px solid #22c55e; padding-left: 10px; margin-top: 5px; font-size: 11px; animation: fadeIn 0.3s; }
+        input:focus { border-color: #3b82f6 !important; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+    <div id="loaderScreen" class="fixed inset-0 z-[100] bg-[#020617] flex flex-col items-center justify-center p-6">
+        <img id="l-icon" src="" class="w-28 h-28 mb-10 rounded-[2rem] opacity-0 transition-all duration-1000 scale-90">
+        <div class="w-full max-w-xs text-center">
+            <div class="flex justify-between mb-3 text-[10px] font-black text-blue-500 tracking-[0.3em] uppercase">
+                <span id="l-name">...</span>
+                <span id="loadPercent">0%</span>
+            </div>
+            <div class="h-2 w-full bg-slate-900 rounded-full overflow-hidden">
+                <div id="loadBar" class="bar-segment w-0"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#020617]/95">
+        <div class="glass w-full max-w-md p-10 rounded-[3.5rem] text-center fade-in">
+            <img id="a-icon" src="" class="w-24 h-24 mx-auto mb-6 rounded-3xl border-2 border-blue-500/20 shadow-2xl">
+            <h2 id="a-name" class="text-4xl font-black text-white italic tracking-tighter mb-2"></h2>
+            <p id="auth-sub" class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-8">Secure Vault Access</p>
+            
+            <div class="space-y-4 text-left">
+                <input id="u-mail" type="email" placeholder="Email Address" class="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800 outline-none transition-all text-sm">
+                <div>
+                    <input id="u-pass" type="password" oninput="vS(this.value)" placeholder="Master Password" class="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800 outline-none transition-all text-sm">
+                    <div class="flex gap-1.5 h-1 px-2 mt-3" id="strBar">
+                        <div class="w-1/4 bg-slate-800 rounded-full transition-all"></div>
+                        <div class="w-1/4 bg-slate-800 rounded-full transition-all"></div>
+                        <div class="w-1/4 bg-slate-800 rounded-full transition-all"></div>
+                        <div class="w-1/4 bg-slate-800 rounded-full transition-all"></div>
+                    </div>
+                </div>
+                <button onclick="hA()" class="w-full bg-blue-600 p-4 mt-4 rounded-2xl font-black text-white hover:bg-blue-500 shadow-xl shadow-blue-600/20 active:scale-95 transition-all uppercase tracking-tighter">Enter Environment</button>
+                <p class="text-center text-[9px] text-slate-600 font-bold italic mt-4 uppercase">Encrypted by EGO-SYSTEM</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto p-6 h-screen flex flex-col opacity-0 transition-all duration-1000" id="mainApp">
+        <header class="flex justify-between items-center py-6">
+            <div class="flex items-center gap-5">
+                <img id="h-icon" src="" class="w-16 h-16 rounded-3xl border border-white/10 shadow-2xl">
+                <div>
+                    <h1 id="h-name" class="text-3xl font-black text-white italic tracking-tighter"></h1>
+                    <div class="flex items-center gap-2 text-[10px] font-bold text-blue-400 uppercase tracking-widest mt-1">
+                        <i data-lucide="shield-check" class="w-3 h-3 text-green-500"></i> Local Storage Linked
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="localStorage.clear(); location.reload();" class="bg-red-500/10 text-red-500 p-3 rounded-2xl border border-red-500/20 hover:bg-red-500/20 transition-all"><i data-lucide="log-out" class="w-5 h-5"></i></button>
+            </div>
+        </header>
+
+        <div class="flex flex-col lg:flex-row gap-6 flex-grow overflow-hidden pb-6">
+            <div class="glass flex-grow p-6 rounded-[3rem] flex flex-col border-white/5">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <div class="flex gap-2">
+                        <button onclick="oF()" class="bg-blue-600/20 text-blue-400 px-6 py-2.5 rounded-xl text-xs font-black border border-blue-500/20">LOAD FILE</button>
+                        <button id="svB" onclick="sF()" class="hidden bg-green-600/20 text-green-400 px-6 py-2.5 rounded-xl text-xs font-black border border-green-500/20 animate-pulse">SAVE FILE</button>
+                    </div>
+                    <button onclick="aF()" class="text-slate-500 text-[10px] font-bold uppercase tracking-widest hover:text-blue-400 transition-all">Format Script</button>
+                </div>
+                <textarea id="ed" class="terminal w-full flex-grow p-8 rounded-[2.5rem] outline-none text-blue-300 resize-none text-sm border border-white/5 shadow-inner leading-relaxed" placeholder="// EGO HUB v1.0.8 | Start Coding..."></textarea>
+            </div>
+
+            <div class="lg:w-80 flex flex-col gap-6">
+                <div class="glass flex-grow rounded-[3rem] overflow-hidden flex flex-col border-slate-800">
+                    <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex justify-between items-center">
+                        <span class="text-[10px] font-black text-slate-500 uppercase italic">Monitor Log</span>
+                        <span id="curTime" class="text-[9px] font-mono text-blue-600"></span>
+                    </div>
+                    <div id="tO" class="terminal flex-grow p-6 overflow-y-auto text-[11px] font-mono leading-relaxed scroll-smooth">
+                        <div class="text-blue-500 italic mb-2">>> Connection: STABLE</div>
+                    </div>
+                    <div class="bg-black p-4 flex gap-2 border-t border-slate-800">
+                        <span class="text-blue-600 font-bold ml-1">$</span>
+                        <input id="tI" type="text" onkeydown="rC(event)" class="bg-transparent border-none outline-none text-white w-full font-mono text-[11px]" placeholder="command...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. ENCRYPTED BRANDING ---
+        const _0xE1 = "aHR0cHM6Ly9pLmViYmNvLmNvbS9DNWtieVJxeC9TY3JlZW5zaG90LTIwMjYtMDMtMDctMDMtMTAtNTMtODMtNjgwZDAzNjc5NjAwN2FmMGI0YzcwMGM2YjI3NGZlNy5qcGc=";
+        const _0xE2 = "RUdPIEhVQg==";
+
+        // --- 2. ANTI-DEBUGGER SYSTEM (ป้องกันคนเจาะ) ---
+        (function(){
+            const d = new Function("debugger");
+            setInterval(() => { d(); }, 1000);
+            window.addEventListener('keydown', (e) => {
+                if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) e.preventDefault();
+            });
+        })();
+
+        // --- 3. LOADING & INITIALIZATION ---
+        (function(){
+            let p=0; const b=_('loadBar'), l=_('loadPercent'), ti=_('t-tag'), ln=_('l-name'), li=_('l-icon'), s=_('auth-sub');
+            const name = atob(_0xE2), icon = atob(_0xE1);
+            li.src = icon; li.style.opacity = '1'; li.style.transform = 'scale(1)';
+            ln.innerText = name; ti.innerText = name;
+
+            const i=setInterval(()=>{
+                p+=Math.floor(Math.random()*4)+2;
+                if(p>=100){
+                    p=100; clearInterval(i);
+                    setTimeout(() => {
+                        _('loaderScreen').style.opacity = '0';
+                        setTimeout(() => {
+                            _('loaderScreen').style.display='none';
+                            _('authModal').classList.remove('hidden');
+                            _('a-icon').src = icon; _('a-name').innerText = name;
+                            _('h-icon').src = icon; _('h-name').innerText = name;
+                            // ตรวจสอบระบบบันทึกรหัส
+                            if(localStorage.getItem('ego_mail')){
+                                _('u-mail').value = localStorage.getItem('ego_mail');
+                                s.innerText = "Welcome Back, User"; s.classList.add('text-blue-400');
+                            }
+                            setInterval(() => { _('curTime').innerText = new Date().toLocaleTimeString(); }, 1000);
+                        }, 500);
+                    }, 500);
+                }
+                b.style.width=p+'%'; l.innerText=p+'%';
+            },40);
+        })();
+
+        // --- 4. OBFUSCATED CORE LOGIC ---
+        function _(id){ return document.getElementById(id); }
+        (function(_0x1,_0x2){const _0x3=function(_0x4){while(--_0x4){_0x1['push'](_0x1['shift']());}};_0x3(++_0x2);}(['vS','strBar','hA','u-mail','u-pass','mainApp','oF','ed','svB','sF','rC','tI','tO','aF','value','classList','innerHTML','style','backgroundColor'],0x1a4));
+        const _0xa=function(_0xb){const _0xc=['vS','strBar','hA','u-mail','u-pass','mainApp','oF','ed','svB','sF','rC','tI','tO','aF','value','classList','innerHTML','style','backgroundColor'];return _0xc[_0xb];};
+
+        function vS(v){
+            const g=_(_0xa(1)).children; let s=0;
+            if(v.length>7)s++; if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^a-zA-Z0-9]/.test(v))s++;
+            const c=['#1e293b','#ef4444','#f97316','#eab308','#22c55e'];
+            for(let i=0;i<4;i++)g[i][_0xa(17)][_0xa(18)]=i<s?c[s]:c[0];
+        }
+
+        function hA(){
+            const m=_(_0xa(3))[_0xa(14)], p=_(_0xa(4))[_0xa(14)];
+            if(m && p.length >= 6){
+                // ระบบบันทึกข้อมูล
+                if(!localStorage.getItem('ego_mail')){
+                    localStorage.setItem('ego_mail', m);
+                    localStorage.setItem('ego_pass', p);
+                    logOk("New Identity Registered.");
+                } else {
+                    if(p !== localStorage.getItem('ego_pass')){
+                        logErr("ACCESS_DENIED: Master Password Incorrect."); return;
+                    }
+                }
+                _('authModal').style.opacity = '0';
+                setTimeout(() => {
+                    _('authModal').style.display='none';
+                    _(_0xa(5)).style.opacity='1';
+                    logOk("Vault Unlocked. Filesystem Online.");
+                }, 500);
+            } else { logErr("FAIL: Credential format invalid."); }
+        }
+
+        async function oF(){try{[window.h]=await window.showOpenFilePicker();const f=await window.h.getFile();_(_0xa(7))[_0xa(14)]=await f.text();_(_0xa(8))[_0xa(15)].remove('hidden');logOk("Loaded: "+f.name);}catch(e){}}
+        async function sF(){try{const w=await window.h.createWritable();await w.write(_(_0xa(7))[_0xa(14)]);await w.close();logOk("Sync Success: Data written.");}catch(e){logErr("ERR: Write permission denied.");}}
+        function logErr(m){const o=_(_0xa(12));o[_0xa(16)]+=`<div class="error-log">[✖] ${m}</div>`;o.scrollTop=o.scrollHeight;}
+        function logOk(m){const o=_(_0xa(12));o[_0xa(16)]+=`<div class="success-log">[✔] ${m}</div>`;o.scrollTop=o.scrollHeight;}
+
+        function rC(e){if(e.key==='Enter'){
+            const i=_(_0xa(11)), o=_(_0xa(12));
+            o[_0xa(16)]+=`<div class="text-blue-400 mt-2 font-black italic">$ ${i[_0xa(14)]}</div>`;
+            const cmd=i[_0xa(14)].toLowerCase();
+            if(cmd.includes('run')){logOk("Initializing EGO-Runner...");}
+            else if(cmd==='clear'){o[_0xa(16)]='';}
+            else if(cmd==='help'){o[_0xa(16)]+='<div class="text-slate-500 text-[9px] uppercase">Commands: run, clear, format, help</div>';}
+            else {logErr("UNKNOWN_CMD: Sequence not recognized.");}
+            i[_0xa(14)]=''; o.scrollTop=o.scrollHeight;
+        }}
+
+        function aF(){try{const e=_(_0xa(7));e[_0xa(14)]=prettier.format(e[_0xa(14)],{parser:"babel",plugins:prettierPlugins});logOk("Logic Beautified.");}catch(e){logErr("SYNTAX_ERROR: Parse failed.");}}
+        window.onload=()=>{lucide.createIcons();};
+    </script>
+</body>
+</html>
+
